@@ -1,6 +1,7 @@
 const APP_VERSION = "v18";
 const VERSION_STORAGE_KEY = "campo_pwa_version_estado";
 const POSTPONED_SESSION_KEY = "campo_pwa_version_pospuesta";
+const INSPECCIONADAS_CACHE_KEY = "campo_pwa_inspeccionadas_cache";
 
 const ENGINEERS = [
   "Agustin_Cangas", "Alexander_Rico", "Andrea_Calles", "Armando_Jimenez",
@@ -163,6 +164,7 @@ let mostrarTodosRotacion = false;
 let modoVistaHistorial = "dia"; // "dia" (default) | "todos"
 let registroMenuIdx = -1;
 let pendingUpdateInfo = null;
+let inspeccionadasExternasSet = new Set();
 
 const $ = (id) => document.getElementById(id);
 
@@ -498,12 +500,121 @@ function loadAll() {
   poblarListboxEdificios();
 }
 
+function parseInspeccionadasPayload(data) {
+  let rawKeys = [];
+  let actualizado = "";
+
+  if (Array.isArray(data)) {
+    rawKeys = data;
+  } else if (data && typeof data === "object" && Array.isArray(data.building_keys)) {
+    rawKeys = data.building_keys;
+    if (data.actualizado) actualizado = String(data.actualizado);
+  } else {
+    return null;
+  }
+
+  const keys = rawKeys
+    .map((k) => String(k ?? "").trim())
+    .filter(Boolean);
+
+  return { keys, actualizado };
+}
+
+function loadInspeccionadasCacheadas() {
+  try {
+    const raw = localStorage.getItem(INSPECCIONADAS_CACHE_KEY);
+    if (!raw) return;
+    const parsed = parseInspeccionadasPayload(JSON.parse(raw));
+    if (parsed) {
+      inspeccionadasExternasSet = new Set(parsed.keys);
+    }
+  } catch {
+    inspeccionadasExternasSet = new Set();
+  }
+}
+
+async function fetchInspeccionadasExternas() {
+  try {
+    const res = await fetch("./inspeccionadas.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const parsed = parseInspeccionadasPayload(data);
+    if (!parsed) return;
+
+    inspeccionadasExternasSet = new Set(parsed.keys);
+    try {
+      localStorage.setItem(INSPECCIONADAS_CACHE_KEY, JSON.stringify({
+        actualizado: parsed.actualizado,
+        building_keys: parsed.keys
+      }));
+    } catch {
+      // Ignorar error de almacenamiento
+    }
+
+    poblarListboxEdificios($("selectedBuildingKey").value);
+    const q = $("buscarEdificio").value;
+    if (q.trim()) {
+      filtrarEdificios(q);
+    }
+  } catch {
+    // Si no hay red o falla el archivo, operar con el último dato cacheado o conjunto vacío
+  }
+}
+
+function getEditingBuildingKey() {
+  const editIdx = Number($("editIndex")?.value ?? -1);
+  if (editIdx >= 0 && registros[editIdx]) {
+    return String(registros[editIdx].building_key || "");
+  }
+  return "";
+}
+
+function hasLocalIniciada(buildingKey) {
+  return registros.some(
+    (r) => r.building_key === buildingKey && r.estatus === "Iniciada"
+  );
+}
+
+function getParcelasDisponibles() {
+  const chk = $("chkOcultarInspeccionadas");
+  const ocultar = chk ? chk.checked : true;
+  if (!ocultar || inspeccionadasExternasSet.size === 0) {
+    return parcelas;
+  }
+
+  const editingKey = getEditingBuildingKey();
+  return parcelas.filter((p) => {
+    const key = p.building_key;
+    if (editingKey && key === editingKey) return true;
+    if (!inspeccionadasExternasSet.has(key)) return true;
+    if (hasLocalIniciada(key)) return true;
+    return false;
+  });
+}
+
+function actualizarInfoFiltroEdificios(disponiblesCount) {
+  const infoEl = $("infoFiltroEdificios");
+  if (!infoEl) return;
+  const total = parcelas.length;
+  const ocultos = Math.max(0, total - disponiblesCount);
+  const chk = $("chkOcultarInspeccionadas");
+  if (chk && !chk.checked) {
+    infoEl.textContent = `Catálogo completo (${total})`;
+  } else if (ocultos > 0) {
+    infoEl.textContent = `${disponiblesCount} disponibles (${ocultos} excluidos)`;
+  } else {
+    infoEl.textContent = "";
+  }
+}
+
 function poblarListboxEdificios(selectedKey = "") {
   const sel = $("listboxEdificio");
+  const disponibles = getParcelasDisponibles();
   sel.innerHTML = `<option value="">-- Lista edificaciones --</option>` +
-    parcelas.map((p) =>
+    disponibles.map((p) =>
       `<option value="${escapeHtml(p.building_key)}" ${p.building_key === selectedKey ? "selected" : ""}>${escapeHtml(p.name)}</option>`
     ).join("");
+  actualizarInfoFiltroEdificios(disponibles.length);
 }
 
 function saveRegistros() {
@@ -655,7 +766,7 @@ function filtrarEdificios(query) {
     return;
   }
 
-  const matches = parcelas
+  const matches = getParcelasDisponibles()
     .filter((p) => p.name.toLowerCase().includes(q) || p.building_key.toLowerCase().includes(q))
     .slice(0, 25);
 
@@ -685,9 +796,11 @@ function limpiarEdificioSeleccionado() {
 
 function abrirModalInspeccion(idx = -1) {
   $("editIndex").value = idx;
+  $("chkOcultarInspeccionadas").checked = true;
   if (idx >= 0 && registros[idx]) {
     const r = registros[idx];
     $("tituloModalInsp").textContent = "Editar Inspección";
+    poblarListboxEdificios(r.building_key);
     seleccionarEdificio(r.building_key, r.edificio);
     setEstatusTag(r.estatus);
     $("antecedentes").value = r.estatus === "Demolido" ? "" : (r.antecedentes || "");
@@ -697,9 +810,10 @@ function abrirModalInspeccion(idx = -1) {
   } else {
     $("tituloModalInsp").textContent = "Nueva Inspección";
     $("formInspeccion").reset();
+    $("chkOcultarInspeccionadas").checked = true;
     $("selectedBuildingKey").value = "";
     $("selectedBuildingName").value = "";
-    $("listboxEdificio").value = "";
+    poblarListboxEdificios("");
     $("pillEdificio").style.display = "none";
     setEstatusTag("");
   }
@@ -932,6 +1046,13 @@ function bindEvents() {
     if (item) seleccionarEdificio(item.building_key, item.name);
   });
   $("btnQuitarEdificio").addEventListener("click", limpiarEdificioSeleccionado);
+  $("chkOcultarInspeccionadas").addEventListener("change", () => {
+    poblarListboxEdificios($("selectedBuildingKey").value);
+    const q = $("buscarEdificio").value;
+    if (q.trim()) {
+      filtrarEdificios(q);
+    }
+  });
 
   $("formInspeccion").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1022,6 +1143,7 @@ function bindEvents() {
 
     saveRegistros();
     renderHistorial();
+    poblarListboxEdificios();
     $("modalInspeccion").classList.remove("open");
   });
 
@@ -1071,6 +1193,7 @@ function bindEvents() {
       registros.splice(registroMenuIdx, 1);
       saveRegistros();
       renderHistorial();
+      poblarListboxEdificios();
       toast("Registro eliminado.");
     }
     registroMenuIdx = -1;
@@ -1216,18 +1339,21 @@ function bindEvents() {
   window.addEventListener("online", () => {
     updateOnlineStatus();
     checkForUpdates();
+    fetchInspeccionadasExternas();
   });
   window.addEventListener("offline", updateOnlineStatus);
 }
 
 function init() {
   renderAppVersion();
+  loadInspeccionadasCacheadas();
   loadAll();
   actualizarBadgeEquipo();
   renderHistorial();
   updateOnlineStatus();
   bindEvents();
   checkForUpdates();
+  fetchInspeccionadasExternas();
 }
 
 if (document.readyState === "loading") {

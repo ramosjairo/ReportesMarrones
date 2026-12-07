@@ -1,9 +1,10 @@
 {
-  "version": "v19",
+  "version": "v20",
   "fecha": "2026-12-07",
   "obligatoria": false,
   "cambios": [
     "Prueba de aviso automático de actualización y listado de novedades desde novedades.json.",
-    "Validación de actualización dinámica de la versión activa en el pie de página."
+    "Validación de actualización dinámica de la versión activa en el pie de página.",
+    "Se incluye el listado de edificios inspecionados."
   ]
 }

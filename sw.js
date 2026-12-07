@@ -7,10 +7,36 @@ const PRECACHE_URLS = [
   "./app.js",
   "./manifest.webmanifest",
   "./novedades.json",
+  "./inspeccionadas.json",
   "./logo.png",
   "./icono-192.png",
   "./icono-512.png"
 ];
+
+const NETWORK_FIRST_PATHS = [
+  { suffix: "/novedades.json", cacheKey: "./novedades.json" },
+  { suffix: "/inspeccionadas.json", cacheKey: "./inspeccionadas.json" }
+];
+
+async function handleNetworkFirstJson(request, cacheKey) {
+  try {
+    const networkResponse = await fetch(request, { cache: "no-store" });
+    if (networkResponse && networkResponse.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(cacheKey, networkResponse.clone());
+      return networkResponse;
+    }
+    const cached = (await caches.match(cacheKey)) || (await caches.match(request));
+    return cached || networkResponse;
+  } catch {
+    const cached = (await caches.match(cacheKey)) || (await caches.match(request));
+    if (cached) return cached;
+    return new Response(JSON.stringify({ offline: true }), {
+      status: 503,
+      headers: { "Content-Type": "application/json" }
+    });
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -75,27 +101,12 @@ self.addEventListener("fetch", (event) => {
   const requestUrl = new URL(event.request.url);
   if (requestUrl.origin !== self.location.origin) return;
 
-  // Network First con fallback silencioso a caché para novedades.json
-  if (requestUrl.pathname.endsWith("/novedades.json")) {
-    event.respondWith((async () => {
-      try {
-        const networkResponse = await fetch(event.request, { cache: "no-store" });
-        if (networkResponse && networkResponse.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          cache.put("./novedades.json", networkResponse.clone());
-        }
-        return networkResponse;
-      } catch {
-        const cached =
-          (await caches.match("./novedades.json")) ||
-          (await caches.match(event.request));
-        if (cached) return cached;
-        return new Response(JSON.stringify({ offline: true }), {
-          status: 503,
-          headers: { "Content-Type": "application/json" }
-        });
-      }
-    })());
+  // Network First con fallback silencioso a caché para novedades.json e inspeccionadas.json
+  const networkFirstTarget = NETWORK_FIRST_PATHS.find((item) =>
+    requestUrl.pathname.endsWith(item.suffix)
+  );
+  if (networkFirstTarget) {
+    event.respondWith(handleNetworkFirstJson(event.request, networkFirstTarget.cacheKey));
     return;
   }
 

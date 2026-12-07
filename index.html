@@ -84,6 +84,13 @@
               <option value="">-- Lista edificaciones --</option>
             </select>
           </div>
+          <div class="building-filter-row">
+            <label class="building-filter-toggle" for="chkOcultarInspeccionadas">
+              <input type="checkbox" id="chkOcultarInspeccionadas" checked />
+              <span>Ocultar edificios ya inspeccionados</span>
+            </label>
+            <span class="hint" id="infoFiltroEdificios"></span>
+          </div>
           <input type="hidden" id="selectedBuildingKey" />
           <input type="hidden" id="selectedBuildingName" />
           <div class="selected-building-pill" id="pillEdificio" style="display:none;">
