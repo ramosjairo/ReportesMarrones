@@ -1,4 +1,4 @@
-const CACHE_NAME = "campo-pwa-v18";
+const CACHE_NAME = "campo-pwa-v1.00";
 
 const PRECACHE_URLS = [
   "./",
