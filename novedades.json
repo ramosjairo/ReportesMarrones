@@ -1,9 +1,9 @@
 {
-  "version": "v1.00",
+  "version": "v19",
   "fecha": "2026-12-07",
   "obligatoria": false,
   "cambios": [
-    "Arquitectura PWA modular instalable con soporte offline real mediante Service Worker.",
-    "Catálogo base de 115 edificaciones precargado automáticamente desde el inicio.",
+    "Prueba de aviso automático de actualización y listado de novedades desde novedades.json.",
+    "Validación de actualización dinámica de la versión activa en el pie de página."
   ]
 }
