@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Inspecciones" />
+  <title>Inspecciones de Campo — PWA</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icono-192.png" />
+  <link rel="apple-touch-icon" href="./icono-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <h1 class="app-title"><img src="./logo.png" alt="Logo" class="app-logo" /> Inspecciones</h1>
+      <button type="button" class="team-pill grp-unconfigured" id="btnOpenConfig">⚙ Equipo no configurado</button>
+    </header>
+
+    <div class="offline-banner" id="offlineBanner" hidden>
+      Modo sin conexión — los cambios se guardan en el dispositivo
+    </div>
+
+    <main>
+      <div class="action-bar">
+        <button type="button" class="btn-share" id="btnCompartirReporte">📤 Compartir Reporte del día</button>
+      </div>
+
+      <section class="view-filter-bar" aria-label="Filtro de jornada">
+        <div class="view-filter-left">
+          <span class="view-filter-label" id="lblModoVista">Jornada del día</span>
+          <input type="date" id="diaTrabajo" class="inline-date-input" aria-label="Día de trabajo" />
+        </div>
+        <div class="view-toggle-group" role="group" aria-label="Filtro de historial">
+          <button type="button" class="view-toggle-btn active" id="btnVistaDia" data-vista="dia">Del día</button>
+          <button type="button" class="view-toggle-btn" id="btnVistaTodos" data-vista="todos">Todos</button>
+        </div>
+      </section>
+
+      <section class="history-panel" aria-label="Historial de inspecciones">
+        <div class="history-header">
+          <div>Edificio / Casa</div>
+          <div>Estatus</div>
+          <div></div>
+        </div>
+        <div class="history-list" id="listaHistorial"></div>
+      </section>
+
+      <div class="summary-bar" id="resumenConteos">
+        Resumen: (0 Iniciada | 0 Inspeccionada | 0 Demolido)
+      </div>
+
+      <div class="bottom-bar">
+        <button type="button" class="btn-icon-circle" id="btnQuickTeam" title="Configurar grupo activo, integrantes y catálogo">👥</button>
+        <button type="button" class="btn-add-main" id="btnNuevaInspeccion">➕ Inspección</button>
+      </div>
+    </main>
+
+    <footer class="footer-sign" id="footerSign">by Jairo Ramos</footer>
+  </div>
+
+  <!-- MODAL 1: NUEVA / EDITAR INSPECCIÓN -->
+  <div class="modal-backdrop" id="modalInspeccion">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="tituloModalInsp">Nueva Inspección</h2>
+        <button type="button" class="btn-secondary btn-sm" id="btnCerrarModalInsp">✕</button>
+      </div>
+
+      <form id="formInspeccion">
+        <input type="hidden" id="editIndex" value="-1" />
+
+        <div class="field">
+          <label for="buscarEdificio">Edificación / Casa</label>
+          <div class="building-dual-row">
+            <div class="search-wrapper">
+              <input type="text" id="buscarEdificio" autocomplete="off" placeholder="Buscar por nombre..." />
+              <div class="search-results" id="resultadosEdificio"></div>
+            </div>
+            <select id="listboxEdificio" aria-label="Seleccionar edificación de la lista">
+              <option value="">-- Lista edificaciones --</option>
+            </select>
+          </div>
+          <input type="hidden" id="selectedBuildingKey" />
+          <input type="hidden" id="selectedBuildingName" />
+          <div class="selected-building-pill" id="pillEdificio" style="display:none;">
+            <span id="textoEdificioSel"></span>
+            <button type="button" class="btn-secondary btn-sm" id="btnQuitarEdificio">Cambiar</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Estatus</label>
+          <input type="hidden" id="estatusValor" required />
+          <div class="status-tags-grid" id="statusTags">
+            <button type="button" class="status-tag-btn tag-iniciada" data-status="Iniciada">Iniciada</button>
+            <button type="button" class="status-tag-btn tag-inspeccionada" data-status="Inspeccionada">Inspeccionada</button>
+            <button type="button" class="status-tag-btn tag-demolido" data-status="Demolido">Demolido</button>
+          </div>
+        </div>
+
+        <div class="field" id="grpAntecedentes">
+          <label for="antecedentes">Antecedentes <span class="hint" id="reqAntecedentes">*</span></label>
+          <textarea id="antecedentes" class="ta-antecedentes" placeholder="Contexto, año de construcción, eventos previos..."></textarea>
+        </div>
+
+        <div class="field" id="grpSistemaEstructural">
+          <label for="sistemaEstructural">Sistema estructural <span class="hint" id="reqSistema">*</span></label>
+          <textarea id="sistemaEstructural" class="ta-sistema" placeholder="Ej. Pórticos de concreto armado, número de niveles, regularidad..."></textarea>
+        </div>
+
+        <div class="field" id="grpHallazgos">
+          <label for="hallazgos">Hallazgos <span class="hint" id="reqHallazgos">*</span></label>
+          <textarea id="hallazgos" class="ta-hallazgos" placeholder="Observaciones técnicas, daños estructurales o no estructurales..."></textarea>
+        </div>
+
+        <div class="field" id="grpNota">
+          <label for="nota">Nota <span class="hint" id="reqNota">(opcional)</span></label>
+          <textarea id="nota" class="ta-nota" placeholder="Evento o información relevante fuera del estudio (acceso, demolición previa, novedad)..."></textarea>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-secondary" id="btnCancelarInsp">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONFIGURACIÓN -->
+  <div class="modal-backdrop" id="modalConfig">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚙ Configuración de Jornada y Catálogo</h2>
+        <button type="button" class="btn-secondary btn-sm" id="btnCerrarModalConfig">Cerrar</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="tabJornada">Jornada y Rotación</button>
+        <button type="button" class="tab-btn" data-tab="tabGrupos">Grupos Base</button>
+        <button type="button" class="tab-btn" data-tab="tabParcelas">Parcelas</button>
+      </div>
+
+      <div id="tabJornada">
+        <div class="field">
+          <label for="jornadaGrupo">Grupo / Equipo de hoy</label>
+          <select id="jornadaGrupo">
+            <option value="Azul">Azul</option>
+            <option value="Amarillo">Amarillo</option>
+            <option value="Verde">Verde</option>
+            <option value="Negro">Negro</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <label style="margin:0;">Integrantes del grupo (según grupo base)</label>
+            <button type="button" class="btn-secondary btn-sm" id="btnToggleRotacionExtra">+ Rotar otro</button>
+          </div>
+          <div class="eng-list" id="listaIngenierosJornada"></div>
+          <div class="hint" id="hintRotacionJornada" style="margin-top:4px;">Mostrando integrantes asignados al grupo base.</div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn-primary" id="btnGuardarJornadaEquipo">Guardar equipo de hoy</button>
+        </div>
+      </div>
+
+      <div id="tabGrupos" style="display:none;">
+        <div class="field">
+          <label for="cfgGrupoColor">Grupo base a editar</label>
+          <select id="cfgGrupoColor">
+            <option value="Azul">Equipo Azul</option>
+            <option value="Amarillo">Equipo Amarillo</option>
+            <option value="Verde">Equipo Verde</option>
+            <option value="Negro">Equipo Negro</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="cfgCoordinadorSelect">Coordinador del grupo</label>
+          <select id="cfgCoordinadorSelect">
+            <option value="">-- Seleccionar coordinador --</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Integrantes base asignados</label>
+          <div class="eng-list" id="listaIngenierosCfg"></div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn-primary" id="btnGuardarCfgGrupo">Guardar grupo base</button>
+        </div>
+      </div>
+
+      <div id="tabParcelas" style="display:none;">
+        <div class="field">
+          <label for="rawParcelas">Listado <code>building_key;name</code></label>
+          <textarea id="rawParcelas" style="min-height:140px;" placeholder="CAR-ACH-0695;Resistencias Tamarindo I"></textarea>
+          <div class="hint">Solo se muestra <strong>name</strong>; internamente se enlaza con <strong>building_key</strong> (<code>Parcela</code>).</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="btnGuardarParcelas">Guardar parcelas</button>
+          <button type="button" class="btn-secondary" id="btnCargarEjemploParcelas">Cargar catálogo base (115)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: COMPARTIR REPORTE DIARIO -->
+  <div class="modal-backdrop" id="modalReporte">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📤 Reporte Diario para WhatsApp</h2>
+        <button type="button" class="btn-secondary btn-sm" id="btnCerrarModalReporte">Cerrar</button>
+      </div>
+      <textarea class="msg-box" id="textoReporteFinal" readonly></textarea>
+      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+        <button type="button" class="btn-primary" id="btnCopiarReporte">📋 Copiar todo</button>
+        <button type="button" class="btn-share" id="btnEnviarWhatsApp">📲 Enviar por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: OPCIONES DE REGISTRO -->
+  <div class="modal-backdrop" id="modalOpcionesRegistro">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2>Opciones de Registro</h2>
+        <button type="button" class="btn-secondary btn-sm" id="btnCerrarModalOpciones">✕</button>
+      </div>
+
+      <div class="reg-menu-building" id="menuEdificioNombre">NOMBRE DEL EDIFICIO</div>
+
+      <div class="reg-menu-stack">
+        <button type="button" class="btn-menu-resumen" id="btnOptVerResumen">👁 Ver Resumen</button>
+        <button type="button" class="btn-menu-editar" id="btnOptEditarRegistro">✏️ Editar Registro</button>
+        <button type="button" class="btn-menu-eliminar" id="btnOptEliminarRegistro">🗑 Eliminar Registro</button>
+      </div>
+
+      <hr class="reg-menu-divider" />
+
+      <div style="display:flex; justify-content:flex-start;">
+        <button type="button" class="btn-secondary" id="btnOptCancelarMenu">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: VER RESUMEN DE REGISTRO -->
+  <div class="modal-backdrop" id="modalResumenRegistro">
+    <div class="modal-card" style="max-width: 460px;">
+      <div class="modal-header">
+        <h2>👁 Resumen de Inspección</h2>
+        <button type="button" class="btn-secondary btn-sm" id="btnCerrarModalResumen">✕</button>
+      </div>
+      <div id="contenidoResumenRegistro" class="resumen-detail-box"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" class="btn-secondary" id="btnVolverMenuDesdeResumen">Volver</button>
+        <button type="button" class="btn-primary" id="btnEditarDesdeResumen">✏️ Editar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: SEGUNDA VERIFICACIÓN PARA ELIMINAR REGISTRO -->
+  <div class="modal-backdrop" id="modalConfirmarEliminar">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-header">
+        <h2>🗑 Confirmar Eliminación</h2>
+        <button type="button" class="btn-secondary btn-sm" id="btnCerrarModalEliminar">✕</button>
+      </div>
+      <div class="confirm-danger-box">
+        <p style="margin:0 0 8px 0;"><strong>Segunda verificación:</strong> ¿Deseas eliminar definitivamente este registro de inspección?</p>
+        <p style="margin:0; font-weight:700;" id="textoConfirmarEliminarEdificio"></p>
+      </div>
+      <div class="modal-footer-actions">
+        <button type="button" class="btn-secondary" id="btnCancelarEliminarFinal">No, conservar</button>
+        <button type="button" class="btn-menu-eliminar" id="btnConfirmarEliminarFinal">Sí, eliminar registro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: NUEVA VERSIÓN DISPONIBLE (novedades.json) -->
+  <div class="modal-backdrop" id="modalNovedades" role="dialog" aria-modal="true" aria-labelledby="tituloModalNovedades">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h2 id="tituloModalNovedades">🚀 Nueva versión disponible</h2>
+        <button type="button" class="btn-secondary btn-sm" id="btnCerrarModalNovedades">✕</button>
+      </div>
+
+      <div class="update-version-pill" id="novedadesBadgeVersion">Versión disponible</div>
+      <p class="update-notice-text" id="novedadesMensaje"></p>
+      <ul class="update-changes-list" id="listaCambiosNovedades"></ul>
+
+      <div class="modal-footer-actions" id="modalFooterNovedades">
+        <button type="button" class="btn-secondary" id="btnPosponerNovedades">Posponer</button>
+        <button type="button" class="btn-primary" id="btnActualizarApp">Actualizar ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./app.js" defer></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.__swReady = navigator.serviceWorker
+        .register("./sw.js", { scope: "./" })
+        .catch(() => null);
+    }
+  </script>
+</body>
+</html>
