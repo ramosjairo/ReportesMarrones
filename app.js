@@ -1,4 +1,4 @@
-const APP_VERSION = "v18";
+const APP_VERSION = "v1.00";
 const VERSION_STORAGE_KEY = "campo_pwa_version_estado";
 const POSTPONED_SESSION_KEY = "campo_pwa_version_pospuesta";
 
