@@ -1,4 +1,4 @@
-const CACHE_NAME = "campo-pwa-v21";
+const CACHE_NAME = "campo-pwa-v22";
 
 const PRECACHE_URLS = [
   "./",
@@ -116,9 +116,9 @@ self.addEventListener("fetch", (event) => {
   if (event.request.mode === "navigate") {
     event.respondWith((async () => {
       const cachedPage =
-        (await caches.match(event.request, { ignoreSearch: true })) ||
-        (await caches.match("./index.html")) ||
-        (await caches.match("./"));
+        (await caches.match(event.request, { cacheName: CACHE_NAME, ignoreSearch: true })) ||
+        (await caches.match("./index.html", { cacheName: CACHE_NAME })) ||
+        (await caches.match("./", { cacheName: CACHE_NAME }));
       if (cachedPage) return cachedPage;
 
       try {
@@ -140,7 +140,7 @@ self.addEventListener("fetch", (event) => {
 
   // Activos estáticos: Cache First
   event.respondWith((async () => {
-    const cached = await caches.match(event.request, { ignoreSearch: true });
+    const cached = await caches.match(event.request, { cacheName: CACHE_NAME, ignoreSearch: true });
     if (cached) return cached;
 
     try {

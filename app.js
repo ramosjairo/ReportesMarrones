@@ -1,4 +1,4 @@
-const APP_VERSION = "v21";
+const APP_VERSION = "v22";
 const VERSION_STORAGE_KEY = "campo_pwa_version_estado";
 const POSTPONED_SESSION_KEY = "campo_pwa_version_pospuesta";
 const INSPECCIONADAS_CACHE_KEY = "campo_pwa_inspeccionadas_cache";
@@ -584,23 +584,28 @@ function normalizarRegistro(reg) {
   const parts = descomponerBuildingKey(key);
   const blockId = String(reg.block_id || parts.block_id || "").trim().toUpperCase();
   const buildingId = String(reg.building_id || parts.building_id || "").trim().toUpperCase();
-  const fueraDeLista = esEdificioFueraDeLista({
-    ...reg,
-    building_key: key
-  });
 
-  return {
+  const normalized = {
     ...reg,
     building_key: key,
     block_id: blockId,
     building_id: buildingId,
-    fuera_de_lista: fueraDeLista,
-    incluido_en_campo: fueraDeLista,
     inspeccion_id: reg.inspeccion_id || generarInspeccionId(),
     fecha_inicio: fechaInicio,
     fecha_culminacion: fechaCulminacion,
     updated_at: reg.updated_at || new Date().toISOString()
   };
+
+  // Solo fijar bandera booleana si ya venía explícita; si es registro legado se evalúa dinámicamente con catalogoOriginalKeysSet
+  if (typeof reg.fuera_de_lista === "boolean") {
+    normalized.fuera_de_lista = reg.fuera_de_lista;
+    normalized.incluido_en_campo = reg.fuera_de_lista;
+  } else if (typeof reg.incluido_en_campo === "boolean") {
+    normalized.fuera_de_lista = reg.incluido_en_campo;
+    normalized.incluido_en_campo = reg.incluido_en_campo;
+  }
+
+  return normalized;
 }
 
 function loadAll() {
@@ -824,7 +829,7 @@ function renderHistorial() {
       } else if (esArrastrada) {
         detalleSub = `Grupo ${escapeHtml(reg.grupo)} · Pendiente desde ${escapeHtml(formatFechaCorta(reg.fecha_inicio || reg.fecha))}`;
       }
-      const badgeIncluido = reg.fuera_de_lista
+      const badgeIncluido = esEdificioFueraDeLista(reg)
         ? `<span class="badge-incluido">Incluido</span>`
         : "";
       return `
@@ -1022,12 +1027,13 @@ function abrirModalInspeccion(idx = -1) {
 
   if (idx >= 0 && registros[idx]) {
     const r = normalizarRegistro(registros[idx]);
+    const fueraDeLista = esEdificioFueraDeLista(r);
     $("tituloModalInsp").textContent = "Editar Inspección";
-    poblarListboxEdificios(r.fuera_de_lista ? "" : r.building_key);
+    poblarListboxEdificios(fueraDeLista ? "" : r.building_key);
     seleccionarEdificio(r.building_key, r.edificio, {
       blockId: r.block_id,
       buildingId: r.building_id,
-      fueraDeLista: r.fuera_de_lista
+      fueraDeLista
     });
     setEstatusTag(r.estatus);
     $("antecedentes").value = r.estatus === "Demolido" ? "" : (r.antecedentes || "");
@@ -1161,7 +1167,6 @@ function generarReporteDiario() {
     lineas.push(`*Nombre:* ${norm.edificio}`);
     lineas.push(`*Manzana:* ${manzanaVal}`);
     lineas.push(`*Parcela:* ${parcelaVal}`);
-    lineas.push(`ID: ${idx + 1}`);
     lineas.push("");
     lineas.push(`*Antecedentes:* ${norm.antecedentes || "—"}`);
     lineas.push("");
@@ -1236,7 +1241,7 @@ function abrirResumenRegistro(idx) {
   const integrantesStr = Array.isArray(norm.integrantes) && norm.integrantes.length
     ? norm.integrantes.map(formatName).join(", ")
     : "—";
-  const badgeIncluido = norm.fuera_de_lista ? ` <span class="badge-incluido">Incluido</span>` : "";
+  const badgeIncluido = esEdificioFueraDeLista(norm) ? ` <span class="badge-incluido">Incluido</span>` : "";
 
   const bloques = [
     `<div class="resumen-row"><span class="resumen-label">Edificación</span>${escapeHtml(norm.edificio)}${badgeIncluido}</div>`,
@@ -1339,10 +1344,11 @@ function bindEvents() {
     const estatus = $("estatusValor").value;
 
     if (!key || !name) {
-      toast("Busca, selecciona o incorpora una edificación antes de guardar.");
       if ($("panelEdificioNuevo").style.display === "block") {
+        toast("Completa los datos y pulsa \"Usar edificación\" para incorporarla.");
         $("nuevoEdificioName").focus();
       } else {
+        toast("Busca, selecciona o incorpora una edificación antes de guardar.");
         $("buscarEdificio").focus();
       }
       return;

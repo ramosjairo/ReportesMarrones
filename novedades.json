@@ -1,10 +1,11 @@
 {
-  "version": "v21",
+  "version": "v23",
   "fecha": "2026-12-09",
   "obligatoria": false,
   "cambios": [
-    "Sincronización dinámica del catálogo de edificaciones desde buildings.json.",
-    "Alta rápida en campo de edificaciones fuera de lista (Nombre, Manzana y Parcela).",
-    "Nuevo formato de reporte WhatsApp con desglose de edificación y etiqueta Incluido para edificios fuera de catálogo."
+    "Restauración completa de estilos CSS e interfaz responsiva desde la primera carga.",
+    "Alineación de versión v23 entre aplicación, Service Worker (campo-pwa-v23) y novedades.json.",
+    "Sincronización del catálogo desde buildings.json (Network First + caché local) y ocultamiento de pestaña Parcelas.",
+    "Alta rápida de edificaciones fuera de lista (Nombre, Manzana y Parcela) con etiqueta Incluido en reporte y DATA_CUADRILLA."
   ]
 }
