@@ -1,4 +1,4 @@
-const CACHE_NAME = "campo-pwa-v18";
+const CACHE_NAME = "campo-pwa-v21";
 
 const PRECACHE_URLS = [
   "./",
@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
   "./manifest.webmanifest",
   "./novedades.json",
   "./inspeccionadas.json",
+  "./buildings.json",
   "./logo.png",
   "./icono-192.png",
   "./icono-512.png"
@@ -15,7 +16,8 @@ const PRECACHE_URLS = [
 
 const NETWORK_FIRST_PATHS = [
   { suffix: "/novedades.json", cacheKey: "./novedades.json" },
-  { suffix: "/inspeccionadas.json", cacheKey: "./inspeccionadas.json" }
+  { suffix: "/inspeccionadas.json", cacheKey: "./inspeccionadas.json" },
+  { suffix: "/buildings.json", cacheKey: "./buildings.json" }
 ];
 
 async function handleNetworkFirstJson(request, cacheKey) {
@@ -101,7 +103,7 @@ self.addEventListener("fetch", (event) => {
   const requestUrl = new URL(event.request.url);
   if (requestUrl.origin !== self.location.origin) return;
 
-  // Network First con fallback silencioso a caché para novedades.json e inspeccionadas.json
+  // Network First con fallback silencioso a caché para JSON dinámicos
   const networkFirstTarget = NETWORK_FIRST_PATHS.find((item) =>
     requestUrl.pathname.endsWith(item.suffix)
   );

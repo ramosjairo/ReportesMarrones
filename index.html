@@ -54,7 +54,7 @@
       </div>
 
       <div class="bottom-bar">
-        <button type="button" class="btn-icon-circle" id="btnQuickTeam" title="Configurar grupo activo, integrantes y catálogo">👥</button>
+        <button type="button" class="btn-icon-circle" id="btnQuickTeam" title="Configurar grupo activo e integrantes">👥</button>
         <button type="button" class="btn-add-main" id="btnNuevaInspeccion">➕ Inspección</button>
       </div>
     </main>
@@ -74,27 +74,67 @@
         <input type="hidden" id="editIndex" value="-1" />
 
         <div class="field">
-          <label for="buscarEdificio">Edificación / Casa</label>
-          <div class="building-dual-row">
-            <div class="search-wrapper">
-              <input type="text" id="buscarEdificio" autocomplete="off" placeholder="Buscar por nombre..." />
-              <div class="search-results" id="resultadosEdificio"></div>
+          <div class="field-label-row">
+            <label for="buscarEdificio" style="margin:0;">Edificación / Casa</label>
+            <button type="button" class="btn-secondary btn-sm" id="btnToggleEdificioNuevo">➕ Edificio fuera de lista</button>
+          </div>
+
+          <div id="bloqueSelectorCatalogo">
+            <div class="building-dual-row">
+              <div class="search-wrapper">
+                <input type="text" id="buscarEdificio" autocomplete="off" placeholder="Buscar por nombre..." />
+                <div class="search-results" id="resultadosEdificio"></div>
+              </div>
+              <select id="listboxEdificio" aria-label="Seleccionar edificación de la lista">
+                <option value="">-- Lista edificaciones --</option>
+              </select>
             </div>
-            <select id="listboxEdificio" aria-label="Seleccionar edificación de la lista">
-              <option value="">-- Lista edificaciones --</option>
-            </select>
+            <div class="building-filter-row">
+              <label class="building-filter-toggle" for="chkOcultarInspeccionadas">
+                <input type="checkbox" id="chkOcultarInspeccionadas" checked />
+                <span>Ocultar edificios ya inspeccionados</span>
+              </label>
+              <span class="hint" id="infoFiltroEdificios"></span>
+            </div>
           </div>
-          <div class="building-filter-row">
-            <label class="building-filter-toggle" for="chkOcultarInspeccionadas">
-              <input type="checkbox" id="chkOcultarInspeccionadas" checked />
-              <span>Ocultar edificios ya inspeccionados</span>
-            </label>
-            <span class="hint" id="infoFiltroEdificios"></span>
+
+          <!-- Alta rápida de edificación no listada -->
+          <div class="new-building-box" id="panelEdificioNuevo" style="display:none;">
+            <div class="new-building-header">
+              <strong>Incorporar edificación fuera de lista</strong>
+              <button type="button" class="btn-secondary btn-sm" id="btnCancelarEdificioNuevo">Volver al catálogo</button>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="nuevoEdificioName">Nombre (name) <span class="hint">*</span></label>
+              <input type="text" id="nuevoEdificioName" placeholder="Ej. Edif. Centro Perú" />
+            </div>
+            <div class="building-dual-row">
+              <div class="field" style="margin-bottom:0;">
+                <label for="nuevoEdificioBlockId">Manzana (block_id) <span class="hint">*</span></label>
+                <input type="text" id="nuevoEdificioBlockId" placeholder="Ej. CAR-TAN-0727" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="nuevoEdificioBuildingId">Parcela (building_id) <span class="hint">*</span></label>
+                <input type="text" id="nuevoEdificioBuildingId" placeholder="Ej. 13" />
+              </div>
+            </div>
+            <div class="new-building-footer">
+              <span class="hint" id="previewNuevoBuildingKey">Clave generada: —</span>
+              <button type="button" class="btn-primary btn-sm" id="btnConfirmarEdificioNuevo">Usar edificación</button>
+            </div>
           </div>
+
           <input type="hidden" id="selectedBuildingKey" />
           <input type="hidden" id="selectedBuildingName" />
+          <input type="hidden" id="selectedBlockId" />
+          <input type="hidden" id="selectedBuildingId" />
+          <input type="hidden" id="selectedFueraDeLista" value="0" />
+
           <div class="selected-building-pill" id="pillEdificio" style="display:none;">
-            <span id="textoEdificioSel"></span>
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <span id="textoEdificioSel"></span>
+              <span class="hint" id="subtextoEdificioSel" style="color:#1e40af;"></span>
+            </div>
             <button type="button" class="btn-secondary btn-sm" id="btnQuitarEdificio">Cambiar</button>
           </div>
         </div>
@@ -141,14 +181,14 @@
   <div class="modal-backdrop" id="modalConfig">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>⚙ Configuración de Jornada y Catálogo</h2>
+        <h2>⚙ Configuración de Jornada y Equipos</h2>
         <button type="button" class="btn-secondary btn-sm" id="btnCerrarModalConfig">Cerrar</button>
       </div>
 
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="tabJornada">Jornada y Rotación</button>
         <button type="button" class="tab-btn" data-tab="tabGrupos">Grupos Base</button>
-        <button type="button" class="tab-btn" data-tab="tabParcelas">Parcelas</button>
+        <button type="button" class="tab-btn" data-tab="tabParcelas" id="tabBtnParcelas">Parcelas</button>
       </div>
 
       <div id="tabJornada">
@@ -204,6 +244,7 @@
         </div>
       </div>
 
+      <!-- Pestaña controlada por PERMITIR_GESTION_PARCELAS en app.js -->
       <div id="tabParcelas" style="display:none;">
         <div class="field">
           <label for="rawParcelas">Listado <code>building_key;name</code></label>

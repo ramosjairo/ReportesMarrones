@@ -1,10 +1,10 @@
 {
-  "version": "v20",
-  "fecha": "2026-12-07",
+  "version": "v21",
+  "fecha": "2026-12-09",
   "obligatoria": false,
   "cambios": [
-    "Prueba de aviso automático de actualización y listado de novedades desde novedades.json.",
-    "Validación de actualización dinámica de la versión activa en el pie de página.",
-    "Se incluye el listado de edificios inspecionados."
+    "Sincronización dinámica del catálogo de edificaciones desde buildings.json.",
+    "Alta rápida en campo de edificaciones fuera de lista (Nombre, Manzana y Parcela).",
+    "Nuevo formato de reporte WhatsApp con desglose de edificación y etiqueta Incluido para edificios fuera de catálogo."
   ]
 }

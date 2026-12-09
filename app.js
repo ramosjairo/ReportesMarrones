@@ -1,24 +1,92 @@
-const APP_VERSION = "v18";
+const APP_VERSION = "v21";
 const VERSION_STORAGE_KEY = "campo_pwa_version_estado";
 const POSTPONED_SESSION_KEY = "campo_pwa_version_pospuesta";
 const INSPECCIONADAS_CACHE_KEY = "campo_pwa_inspeccionadas_cache";
+const BUILDINGS_CACHE_KEY = "campo_pwa_buildings_cache";
+
+// Variable de estado para restringir/ocultar la gestión manual de parcelas en UI
+const PERMITIR_GESTION_PARCELAS = false;
 
 const ENGINEERS = [
-  "Agustin_Cangas", "Alexander_Rico", "Andrea_Calles", "Armando_Jimenez",
-  "Carlos_Rubio", "Eduardo_Branger", "Eduardo_Farias", "Estephania_Batoni",
-  "Francisco_Paradisi", "Guiancarlos_Valazco", "Guillermo_Melchor", "Gustavo_Lopez",
-  "Jorge_Chiarelli", "Joseph_Yanez", "Manuel_Ali", "Manuel_Roa",
-  "Maria_Gonzalez", "Mariana_Rojas", "Miguel_Silva", "Nelson_Perez",
-  "Oscar_Mendoza", "Pedro_Alvarez", "Rafael_Torres", "Ricardo_Diaz",
-  "Roberto_Castro", "Rodrigo_Morales", "Samuel_Vargas", "Sergio_Gomez",
-  "Silvia_Herrera", "Victor_Salazar", "William_Garrido", "Jairo_Ramos",
-  "Evalu_Gottopo"
+  "Agustin_Cangas",
+  "Alexander_Rico",
+  "Alvaro_Arevalo",
+  "Andrea_Calles",
+  "Andris_Javier",
+  "Angel_González",
+  "Anyuri_Porras",
+  "Armando_Jimenez",
+  "Arnold_Cesarano",
+  "Arnold_Araque",
+  "Asdrúbal_Guevara",
+  "Carlos_Molgado",
+  "Carlos_Pacheco",
+  "Carlos_Rubio",
+  "Christian_Stratthaus",
+  "Edixon_Vargas",
+  "Eduardo_Branger",
+  "Eduardo_Farias",
+  "Erika_Herrera",
+  "Estephania_Batoni",
+  "Evalu_Gottopo",
+  "Felix_Lander",
+  "Francisco_Paradisi",
+  "Genesis_Cova",
+  "Guiancarlos_Valazco",
+  "Guillermo_Melchor",
+  "Gustavo_Lopez",
+  "Ingrid_Pico",
+  "Isaac_Robles",
+  "Jaileny_Salazar",
+  "Jairo_Ramos",
+  "Jean_Carlos_Cardenas",
+  "Jesus_Canache",
+  "Jesus_Palacios",
+  "Jonathan_Triana",
+  "Jorberto_Aular",
+  "Jose_Ramon_Diaz",
+  "Josedith_Lara",
+  "Josue_Simon_Castillo",
+  "José_Hernandez",
+  "Juan_Carlos_Rivera",
+  "Juan_Da_Silva",
+  "Julio_Mata",
+  "Katerin_Buyon",
+  "Katiusca_Reyes",
+  "Kelly_Gonzalez",
+  "Kerem_Perez",
+  "Lorynda_Teixeira",
+  "Lucas_Rangel",
+  "Luciangelys_Ordozgoite",
+  "Manuel_Ali",
+  "Manuel_Angulo",
+  "Manuel_Reyes",
+  "Manuel_Roa",
+  "Marielys_Barrera",
+  "Markelys_Colina",
+  "Odelys_Gonzalez",
+  "Omara_Manrique",
+  "Pedro_Manaure",
+  "Rafael_Fermin",
+  "Rafael_Jimenez",
+  "Rafael_Parra",
+  "Ramiro_Chacon",
+  "Ricardo_Narvaez",
+  "Rita_del_Pilar_Garrido",
+  "Romme_Rojas",
+  "Simon_Gil",
+  "William_Garrido",
+  "William_Davila",
+  "Wilmer_Gil",
+  "Yamerlyn_Uzcategui",
+  "Yorby_Gonzalez",
+  "Yujeicis_Martinez"
 ];
 
 const GRUPO_META = {
   Azul: { emoji: "🔵", label: "EQUIPO AZUL", cls: "grp-azul" },
   Amarillo: { emoji: "🟡", label: "EQUIPO AMARILLO", cls: "grp-amarillo" },
-  Verde: { emoji: "🎾", label: "EQUIPO VERDE", cls: "grp-verde" },
+  Verde: { emoji: "🟢", label: "EQUIPO VERDE", cls: "grp-verde" },
   Negro: { emoji: "⚫", label: "EQUIPO NEGRO", cls: "grp-negro" }
 };
 
@@ -40,123 +108,11 @@ const DEFAULT_GRUPOS = {
 
 const DEFAULT_PARCELAS = [
   { building_key: "CAR-TAN-0722-13", name: "Edif. Charlotte" },
-  { building_key: "CAR-TAN-0722-2", name: "Res. Parque Azul" },
-  { building_key: "CAR-TAN-0728-11", name: "Res. Ibiza" },
-  { building_key: "CAR-TAN-0727-22", name: "Res. El Triton" },
-  { building_key: "CAR-TAN-0727-13", name: "Res. Carballino" },
-  { building_key: "CAR-TAN-0726-3", name: "Res. Tanaguarenas" },
-  { building_key: "CAR-TAN-0724-19", name: "Res. Ilemar" },
-  { building_key: "CAR-TAN-0717-10", name: "Res. Refugio del Caribe" },
-  { building_key: "CAR-TAN-0717-12", name: "Res. Venliv" },
-  { building_key: "CAR-TAN-0711-12", name: "Res. Caraballeda Beach" },
-  { building_key: "CAR-TAN-0705-13", name: "Res. Franco Mar" },
-  { building_key: "CAR-TAN-0700-5", name: "Res. Golf Park Suites" },
-  { building_key: "CAR-TAN-0700-6", name: "Res. Plaza Golf" },
-  { building_key: "CAR-TAN-0700-1A", name: "Res. Mansion Club Caraballeda" },
-  { building_key: "CAR-TAN-0703-2", name: "Res. El Parque" },
-  { building_key: "CAR-RES-0697-4", name: "Res. Cantarrana" },
-  { building_key: "CAR-ACH-0695-15", name: "Res. Altamira" },
-  { building_key: "CAR-ACH-0695-13", name: "Res. Tamarindo I" },
-  { building_key: "CAR-ACH-0695-2", name: "Res. La Gaviota" },
-  { building_key: "CAR-TAN-0709-5", name: "Res. Caraballeda Humboltd Torre A" },
-  { building_key: "CAR-UBC-0686-33", name: "Res. Patricia Mar" },
-  { building_key: "CAR-UBC-0686-22", name: "Res. Alhambra" },
-  { building_key: "CAR-UBC-0686-13", name: "Res. Gaby" },
-  { building_key: "CAR-UBC-0690-20", name: "Res. Carolina Mar" },
-  { building_key: "CAR-UBC-0686-1", name: "Res. Doral Caraballeda" },
-  { building_key: "CAR-ALP-0699-1", name: "Res. OPPE" },
-  { building_key: "CAR-ALP-0693-27", name: "Res. OPPE" },
-  { building_key: "CAR-ALP-0699-28", name: "Res. OPPE" },
-  { building_key: "CAR-ALP-0693-10", name: "Res. Flamingo Suites" },
-  { building_key: "CAR-ALP-0693-8", name: "Res. Anabella Mar" },
-  { building_key: "CAR-ALP-0691-5", name: "Res. OPPE" },
-  { building_key: "CAR-ALP-0685-6", name: "Res. OPPE" },
-  { building_key: "CAR-ALP-0685-2", name: "Res. OPPE" },
-  { building_key: "CAR-ALP-0688-2", name: "Res. Caribe" },
-  { building_key: "CAR-ALP-0688-5", name: "Res. Caribe" },
-  { building_key: "CAR-MAR-0674-28", name: "Res. Yate Mar" },
-  { building_key: "CAR-MAR-0679-21", name: "Res. Vista Hermosa" },
-  { building_key: "CAR-MAR-0677-16", name: "Res. Coral Suites" },
-  { building_key: "CAR-MAR-0666-21", name: "Res. Las Anclas" },
-  { building_key: "CAR-CIR-0670-51", name: "Res. El Tanagua" },
-  { building_key: "CAR-MAR-0674-8", name: "Res. Apartahotel" },
-  { building_key: "CAR-ACA-0662-5", name: "C.C Costa del Sol" },
-  { building_key: "CAR-CIR-0670-6", name: "Res. Brava Mar" },
-  { building_key: "CAR-CIR-0670-4", name: "Res. Escala Mar" },
-  { building_key: "CAR-ACA-0658-3", name: "Res. Caribean Mar" },
-  { building_key: "CAR-ACA-0657-9", name: "Res. Maydellens" },
-  { building_key: "CAR-CIR-0670-22", name: "Res. Golf Caribe" },
-  { building_key: "CAR-CIR-0670-38", name: "Res. Ping high" },
-  { building_key: "CAR-CIR-0668-15", name: "Res. Agua Marina" },
-  { building_key: "CAR-CIR-0672-3", name: "Res. Sol del Caribe" },
-  { building_key: "CAR-ACA-0665-31", name: "Res. La Colina" },
-  { building_key: "CAR-ACA-0656-21", name: "Res. Carimar" },
-  { building_key: "CAR-BMO-0619-2", name: "Res. Abejita II" },
-  { building_key: "CAR-BMO-0613-1", name: "Res. Costa Bella" },
-  { building_key: "CAR-LPY-0538-16", name: "Res. Mar Caribe" },
-  { building_key: "CAR-LPY-0538-14", name: "Res. Luna Rita Palace" },
-  { building_key: "CAR-COR-0541-3", name: "Res. El Dorado" },
-  { building_key: "CAR-GUA-0516-18", name: "Res. OPPE 30" },
-  { building_key: "CAR-GUA-0516-8", name: "Res. Capri Club XVI" },
-  { building_key: "MAC-BRI-0506-18", name: "Res. Brisamar" },
-  { building_key: "MAC-ASA-0502-40", name: "Res. Punta Brisas II" },
-  { building_key: "MAC-ASA-0502-32", name: "Res. Mediterraneo" },
-  { building_key: "MAC-ASA-0502-17", name: "Res. El Galeon" },
-  { building_key: "MAC-ASA-0502-5", name: "Res. Las Trinitarias" },
-  { building_key: "MAC-SBA-0486-66", name: "Res. El Paseo" },
-  { building_key: "MAC-URA-0473-1", name: "Res. Cantaura" },
-  { building_key: "MAC-ASA-0495-2", name: "Res. Agua Marina" },
-  { building_key: "MAC-ASA-0495-3", name: "Res. Agua Marina" },
-  { building_key: "MAC-URA-0456-2", name: "Hotel Macuto" },
-  { building_key: "LAG-SB1C-1292-5", name: "Corpoelec" },
-  { building_key: "LAG-SB1C-1185-1", name: "Edif. Centro Soublette" },
-  { building_key: "CAR-S31-0360-4", name: "Res. Manuelita Saenz" },
-  { building_key: "CAR-S29-0354-26", name: "Urb. Pariata Bloque 13" },
-  { building_key: "URI-S17-0266-2", name: "Res. Barko" },
-  { building_key: "URI-S6-0258-29", name: "Res. Los Abuelos" },
-  { building_key: "URI-S17-0264-1", name: "Res. El Jurel" },
-  { building_key: "URI-S15-0242-2", name: "Res. Los Vikingos" },
-  { building_key: "URI-S15-0242-3", name: "Res. Monteplaya" },
-  { building_key: "URI-S6-0241-9", name: "Res. Palma Grande" },
-  { building_key: "URI-S6-0218-3", name: "Res. Veronica" },
-  { building_key: "URI-S15-0242-8", name: "Res. Marena" },
-  { building_key: "URI-S6-0218-1", name: "Res. Alamar" },
-  { building_key: "URI-S6-0203-22", name: "Res. Sol Marino Beach" },
-  { building_key: "URI-S6-0219-4", name: "Res. Dorado" },
-  { building_key: "URI-S13-0188-29", name: "Res. Sol Marino Suites" },
-  { building_key: "URI-S13-0174-2", name: "Res. Dictis" },
-  { building_key: "URI-S14-0223-30", name: "Res. Palmilla A" },
-  { building_key: "URI-S14-0223-28", name: "Res. Palmilla B" },
-  { building_key: "URI-S13-0192-13", name: "Res. El Mastil" },
-  { building_key: "URI-S13-0192-15", name: "Res. Carite" },
-  { building_key: "URI-S13-0192-11", name: "Res. Torre Marina" },
-  { building_key: "URI-S13-0192-2", name: "Res. Costa Dorada" },
-  { building_key: "URI-S10-0118-11", name: "Res. Montemar II" },
-  { building_key: "URI-S10-0118-14", name: "Res. Monte Mar I y II" },
-  { building_key: "URI-S13-0162-20", name: "Res. La llovizna Bloque 3" },
-  { building_key: "URI-S13-0162-22", name: "Res. La llovizna Bloque 2" },
-  { building_key: "URI-S10-0118-2", name: "Res. Blue Marine Suites" },
-  { building_key: "URI-S10-0118-1", name: "Cjto. Res. Los Delfines" },
-  { building_key: "CAT-S4-0041-3", name: "Res. Atlantida" },
-  { building_key: "CAT-S5-0104-67", name: "Jefatura Municipal" },
-  { building_key: "CAT-S23-0108-2A", name: "Urb. Jose Antonio Paéz Bloque 3" },
-  { building_key: "CAT-S23-0092-8", name: "Urb. Jose Antonio Paéz Bloque 2" },
-  { building_key: "CAR-TAN-0719-32", name: "Res. Palmeira" },
-  { building_key: "CAT-S23-0092-3", name: "Urb. Jose Atonio Paéz Bloque 1" },
-  { building_key: "CAT-S3-0003-2", name: "Res. Salimar" },
-  { building_key: "CAT-S3-0030-2", name: "Res. Excelsior" },
-  { building_key: "CAT-S3-0022-48", name: "Edif. Momo" },
-  { building_key: "CAT-S3-0022-46", name: "Res. Los 3 hermanos" },
-  { building_key: "CAT-S3-0022-27", name: "Edif. San Antonio" },
-  { building_key: "URI-S13-0175-5", name: "Res. Doña Hilda" },
-  { building_key: "CAR-MAR-0664-12", name: "Res. Laguna Beach" },
-  { building_key: "URI-S13-0162-15", name: "Res. La Llovizna Bloque 4" },
-  { building_key: "URI-S13-0162-16", name: "Res. La llovizna Bloque 6" },
-  { building_key: "URI-S13-0162-13", name: "Res. La Llovizna Bloque 5" },
-  { building_key: "CAR-TAN-0719-22", name: "Res. Castromar" }
+  { building_key: "CAR-TAN-0722-2", name: "Res. Parque Azul" }
 ];
 
 let parcelas = [];
+let catalogoOriginalKeysSet = new Set();
 let gruposBase = structuredClone(DEFAULT_GRUPOS);
 let equipoHoy = { configurado: false, grupo: "", integrantes: [] };
 let registros = [];
@@ -173,11 +129,11 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove("show"), 2500);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
 function formatName(raw) {
-  return raw.replaceAll("_", " ");
+  return String(raw || "").replaceAll("_", " ");
 }
 
 function formatFechaCorta(isoDate) {
@@ -207,6 +163,63 @@ function generarInspeccionId() {
     return crypto.randomUUID();
   }
   return "insp-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+/* ===========================
+   UTILIDADES CLAVE BUILDING_KEY
+   =========================== */
+function descomponerBuildingKey(buildingKey) {
+  const key = String(buildingKey || "").trim();
+  const lastDash = key.lastIndexOf("-");
+  if (lastDash <= 0) {
+    return { block_id: key, building_id: "" };
+  }
+  return {
+    block_id: key.slice(0, lastDash),
+    building_id: key.slice(lastDash + 1)
+  };
+}
+
+function construirBuildingKey(blockId, buildingId) {
+  const b = String(blockId || "").trim().toUpperCase();
+  const p = String(buildingId || "").trim().toUpperCase();
+  if (!b && !p) return "";
+  if (!p) return b;
+  if (!b) return p;
+  return `${b}-${p}`;
+}
+
+function normalizarItemCatalogo(rawItem) {
+  if (!rawItem || typeof rawItem !== "object") return null;
+  const name = String(rawItem.name ?? rawItem.edificio ?? "").trim();
+  let blockId = String(rawItem.block_id ?? "").trim().toUpperCase();
+  let buildingId = String(rawItem.building_id ?? "").trim().toUpperCase();
+  let key = String(rawItem.building_key ?? "").trim().toUpperCase();
+
+  if (!key && (blockId || buildingId)) {
+    key = construirBuildingKey(blockId, buildingId);
+  }
+  if (key && (!blockId || !buildingId)) {
+    const parts = descomponerBuildingKey(key);
+    blockId = blockId || parts.block_id;
+    buildingId = buildingId || parts.building_id;
+  }
+
+  if (!key || !name) return null;
+  return {
+    building_key: key,
+    block_id: blockId,
+    building_id: buildingId,
+    name
+  };
+}
+
+function esEdificioFueraDeLista(reg) {
+  if (typeof reg.fuera_de_lista === "boolean") return reg.fuera_de_lista;
+  if (typeof reg.incluido_en_campo === "boolean") return reg.incluido_en_campo;
+  const key = String(reg.building_key || "").trim().toUpperCase();
+  if (!key) return false;
+  return !catalogoOriginalKeysSet.has(key);
 }
 
 /* ===========================
@@ -425,6 +438,131 @@ function updateOnlineStatus() {
 }
 
 /* ===========================
+   CATÁLOGO BUILDINGS.JSON
+   =========================== */
+function parseBuildingsPayload(data) {
+  let rawList = [];
+  let actualizado = "";
+
+  if (Array.isArray(data)) {
+    rawList = data;
+  } else if (data && typeof data === "object") {
+    if (Array.isArray(data.buildings)) rawList = data.buildings;
+    else if (Array.isArray(data.parcelas)) rawList = data.parcelas;
+    else return null;
+    if (data.actualizado) actualizado = String(data.actualizado);
+  } else {
+    return null;
+  }
+
+  const mapByKey = new Map();
+  rawList.forEach((raw) => {
+    const norm = normalizarItemCatalogo(raw);
+    if (norm) mapByKey.set(norm.building_key, norm);
+  });
+
+  if (mapByKey.size === 0) return null;
+  return {
+    actualizado,
+    buildings: Array.from(mapByKey.values())
+  };
+}
+
+function aplicarCatalogoParcelas(listaItems, esFuenteExterna = false) {
+  const mapByKey = new Map();
+  listaItems.forEach((raw) => {
+    const norm = normalizarItemCatalogo(raw);
+    if (norm) mapByKey.set(norm.building_key, norm);
+  });
+
+  parcelas = Array.from(mapByKey.values());
+  catalogoOriginalKeysSet = new Set(parcelas.map((p) => p.building_key));
+
+  if (esFuenteExterna) {
+    try {
+      localStorage.setItem(KEYS.PARCELAS, JSON.stringify(parcelas));
+    } catch {
+      // Ignorar error de almacenamiento
+    }
+  }
+}
+
+function loadBuildingsCacheados() {
+  // 1. Intentar desde caché dedicada de buildings.json
+  try {
+    const rawCache = localStorage.getItem(BUILDINGS_CACHE_KEY);
+    if (rawCache) {
+      const parsed = parseBuildingsPayload(JSON.parse(rawCache));
+      if (parsed) {
+        aplicarCatalogoParcelas(parsed.buildings, false);
+        return;
+      }
+    }
+  } catch {
+    // Continuar con respaldo local
+  }
+
+  // 2. Respaldo desde KEYS.PARCELAS o DEFAULT_PARCELAS
+  try {
+    const p = localStorage.getItem(KEYS.PARCELAS);
+    const parsed = p ? JSON.parse(p) : [];
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      aplicarCatalogoParcelas(parsed, false);
+      return;
+    }
+  } catch {
+    // Continuar con DEFAULT_PARCELAS
+  }
+
+  aplicarCatalogoParcelas(DEFAULT_PARCELAS, false);
+}
+
+async function fetchBuildingsExternos() {
+  try {
+    const res = await fetch("./buildings.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const parsed = parseBuildingsPayload(data);
+    if (!parsed) return;
+
+    aplicarCatalogoParcelas(parsed.buildings, true);
+    try {
+      localStorage.setItem(
+        BUILDINGS_CACHE_KEY,
+        JSON.stringify({
+          actualizado: parsed.actualizado,
+          buildings: parsed.buildings
+        })
+      );
+    } catch {
+      // Ignorar error de almacenamiento
+    }
+
+    poblarListboxEdificios($("selectedBuildingKey").value);
+    const q = $("buscarEdificio").value;
+    if (q.trim()) {
+      filtrarEdificios(q);
+    }
+    renderHistorial();
+  } catch {
+    // Operar offline con último catálogo cacheado
+  }
+}
+
+function aplicarVisibilidadGestionParcelas() {
+  const tabBtn = $("tabBtnParcelas");
+  const tabPanel = $("tabParcelas");
+  if (!tabBtn || !tabPanel) return;
+
+  if (!PERMITIR_GESTION_PARCELAS) {
+    tabBtn.style.display = "none";
+    tabPanel.style.display = "none";
+  } else {
+    tabBtn.style.display = "inline-flex";
+  }
+}
+
+/* ===========================
    LÓGICA DE INSPECCIONES
    =========================== */
 function esVisibleEnFecha(reg, fechaActiva) {
@@ -441,8 +579,23 @@ function normalizarRegistro(reg) {
   const fechaCulminacion = reg.estatus === "Iniciada"
     ? null
     : (reg.fecha_culminacion || reg.fecha || fechaBase);
+
+  const key = String(reg.building_key || "").trim().toUpperCase();
+  const parts = descomponerBuildingKey(key);
+  const blockId = String(reg.block_id || parts.block_id || "").trim().toUpperCase();
+  const buildingId = String(reg.building_id || parts.building_id || "").trim().toUpperCase();
+  const fueraDeLista = esEdificioFueraDeLista({
+    ...reg,
+    building_key: key
+  });
+
   return {
     ...reg,
+    building_key: key,
+    block_id: blockId,
+    building_id: buildingId,
+    fuera_de_lista: fueraDeLista,
+    incluido_en_campo: fueraDeLista,
     inspeccion_id: reg.inspeccion_id || generarInspeccionId(),
     fecha_inicio: fechaInicio,
     fecha_culminacion: fechaCulminacion,
@@ -451,28 +604,7 @@ function normalizarRegistro(reg) {
 }
 
 function loadAll() {
-  try {
-    const p = localStorage.getItem(KEYS.PARCELAS);
-    const parsed = p ? JSON.parse(p) : [];
-    const mapByKey = new Map();
-    DEFAULT_PARCELAS.forEach((item) => {
-      mapByKey.set(item.building_key, { building_key: item.building_key, name: item.name });
-    });
-    if (Array.isArray(parsed)) {
-      parsed.forEach((item) => {
-        if (item && item.building_key && item.name) {
-          mapByKey.set(String(item.building_key).trim(), {
-            building_key: String(item.building_key).trim(),
-            name: String(item.name).trim()
-          });
-        }
-      });
-    }
-    parcelas = Array.from(mapByKey.values());
-    localStorage.setItem(KEYS.PARCELAS, JSON.stringify(parcelas));
-  } catch {
-    parcelas = structuredClone(DEFAULT_PARCELAS);
-  }
+  loadBuildingsCacheados();
 
   try {
     const g = localStorage.getItem(KEYS.GRUPOS);
@@ -514,7 +646,7 @@ function parseInspeccionadasPayload(data) {
   }
 
   const keys = rawKeys
-    .map((k) => String(k ?? "").trim())
+    .map((k) => String(k ?? "").trim().toUpperCase())
     .filter(Boolean);
 
   return { keys, actualizado };
@@ -564,7 +696,7 @@ async function fetchInspeccionadasExternas() {
 function getEditingBuildingKey() {
   const editIdx = Number($("editIndex")?.value ?? -1);
   if (editIdx >= 0 && registros[editIdx]) {
-    return String(registros[editIdx].building_key || "");
+    return String(registros[editIdx].building_key || "").toUpperCase();
   }
   return "";
 }
@@ -666,7 +798,7 @@ function renderHistorial() {
   const verTodos = modoVistaHistorial === "todos";
 
   const visibles = registros
-    .map((reg, idx) => ({ reg, idx }))
+    .map((reg, idx) => ({ reg: normalizarRegistro(reg), idx }))
     .filter(({ reg }) => (verTodos ? true : esVisibleEnFecha(reg, fechaActiva)));
 
   if (verTodos) {
@@ -692,10 +824,13 @@ function renderHistorial() {
       } else if (esArrastrada) {
         detalleSub = `Grupo ${escapeHtml(reg.grupo)} · Pendiente desde ${escapeHtml(formatFechaCorta(reg.fecha_inicio || reg.fecha))}`;
       }
+      const badgeIncluido = reg.fuera_de_lista
+        ? `<span class="badge-incluido">Incluido</span>`
+        : "";
       return `
         <div class="history-row ${statusClass(reg.estatus)}">
           <div class="row-building">
-            ${escapeHtml(reg.edificio)}
+            ${escapeHtml(reg.edificio)}${badgeIncluido}
             <span class="row-sub">${detalleSub}</span>
           </div>
           <div><span class="status-chip">${escapeHtml(reg.estatus)}</span></div>
@@ -776,32 +911,124 @@ function filtrarEdificios(query) {
   box.classList.add("open");
 }
 
-function seleccionarEdificio(key, name) {
-  $("selectedBuildingKey").value = key;
+function togglePanelEdificioNuevo(mostrar) {
+  $("panelEdificioNuevo").style.display = mostrar ? "block" : "none";
+  $("bloqueSelectorCatalogo").style.display = mostrar ? "none" : "block";
+  $("btnToggleEdificioNuevo").style.display = mostrar ? "none" : "inline-flex";
+  if (mostrar) {
+    actualizarPreviewNuevoBuildingKey();
+    $("nuevoEdificioName").focus();
+  }
+}
+
+function actualizarPreviewNuevoBuildingKey() {
+  const preview = construirBuildingKey(
+    $("nuevoEdificioBlockId").value,
+    $("nuevoEdificioBuildingId").value
+  );
+  $("previewNuevoBuildingKey").textContent = preview
+    ? `Clave generada: ${preview}`
+    : "Clave generada: —";
+}
+
+function seleccionarEdificio(key, name, opciones = {}) {
+  const keyNorm = String(key || "").trim().toUpperCase();
+  const parts = descomponerBuildingKey(keyNorm);
+  const blockId = String(opciones.blockId || parts.block_id || "").trim().toUpperCase();
+  const buildingId = String(opciones.buildingId || parts.building_id || "").trim().toUpperCase();
+  const fueraDeLista = typeof opciones.fueraDeLista === "boolean"
+    ? opciones.fueraDeLista
+    : !catalogoOriginalKeysSet.has(keyNorm);
+
+  $("selectedBuildingKey").value = keyNorm;
   $("selectedBuildingName").value = name;
+  $("selectedBlockId").value = blockId;
+  $("selectedBuildingId").value = buildingId;
+  $("selectedFueraDeLista").value = fueraDeLista ? "1" : "0";
+
   $("buscarEdificio").value = "";
   $("resultadosEdificio").classList.remove("open");
-  $("listboxEdificio").value = key;
-  $("textoEdificioSel").textContent = `🏢 ${name}`;
+  $("listboxEdificio").value = fueraDeLista ? "" : keyNorm;
+
+  togglePanelEdificioNuevo(false);
+
+  const etiquetaExtra = fueraDeLista ? " [Incluido]" : "";
+  $("textoEdificioSel").textContent = `🏢 ${name}${etiquetaExtra}`;
+  $("subtextoEdificioSel").textContent = `Manzana: ${blockId || "—"} · Parcela: ${buildingId || "—"} (${keyNorm})`;
   $("pillEdificio").style.display = "flex";
 }
 
 function limpiarEdificioSeleccionado() {
   $("selectedBuildingKey").value = "";
   $("selectedBuildingName").value = "";
+  $("selectedBlockId").value = "";
+  $("selectedBuildingId").value = "";
+  $("selectedFueraDeLista").value = "0";
   $("listboxEdificio").value = "";
   $("pillEdificio").style.display = "none";
+  togglePanelEdificioNuevo(false);
   $("buscarEdificio").focus();
+}
+
+function confirmarEdificioFueraDeLista() {
+  const name = $("nuevoEdificioName").value.trim();
+  const blockId = $("nuevoEdificioBlockId").value.trim().toUpperCase();
+  const buildingId = $("nuevoEdificioBuildingId").value.trim().toUpperCase();
+
+  if (!name) {
+    toast("Indica el Nombre de la edificación.");
+    $("nuevoEdificioName").focus();
+    return;
+  }
+  if (!blockId) {
+    toast("Indica la Manzana (block_id).");
+    $("nuevoEdificioBlockId").focus();
+    return;
+  }
+  if (!buildingId) {
+    toast("Indica la Parcela (building_id).");
+    $("nuevoEdificioBuildingId").focus();
+    return;
+  }
+
+  const buildingKey = construirBuildingKey(blockId, buildingId);
+  const existente = parcelas.find((p) => p.building_key === buildingKey);
+
+  if (existente) {
+    seleccionarEdificio(existente.building_key, existente.name, {
+      blockId: existente.block_id,
+      buildingId: existente.building_id,
+      fueraDeLista: false
+    });
+    toast(`La clave ${buildingKey} ya existe en el catálogo (${existente.name}).`);
+    return;
+  }
+
+  seleccionarEdificio(buildingKey, name, {
+    blockId,
+    buildingId,
+    fueraDeLista: true
+  });
+  toast(`Edificación "${name}" incorporada fuera de lista.`);
 }
 
 function abrirModalInspeccion(idx = -1) {
   $("editIndex").value = idx;
   $("chkOcultarInspeccionadas").checked = true;
+  $("nuevoEdificioName").value = "";
+  $("nuevoEdificioBlockId").value = "";
+  $("nuevoEdificioBuildingId").value = "";
+  togglePanelEdificioNuevo(false);
+
   if (idx >= 0 && registros[idx]) {
-    const r = registros[idx];
+    const r = normalizarRegistro(registros[idx]);
     $("tituloModalInsp").textContent = "Editar Inspección";
-    poblarListboxEdificios(r.building_key);
-    seleccionarEdificio(r.building_key, r.edificio);
+    poblarListboxEdificios(r.fuera_de_lista ? "" : r.building_key);
+    seleccionarEdificio(r.building_key, r.edificio, {
+      blockId: r.block_id,
+      buildingId: r.building_id,
+      fueraDeLista: r.fuera_de_lista
+    });
     setEstatusTag(r.estatus);
     $("antecedentes").value = r.estatus === "Demolido" ? "" : (r.antecedentes || "");
     $("sistemaEstructural").value = r.estatus === "Demolido" ? "" : (r.sistema_estructural || "");
@@ -813,6 +1040,9 @@ function abrirModalInspeccion(idx = -1) {
     $("chkOcultarInspeccionadas").checked = true;
     $("selectedBuildingKey").value = "";
     $("selectedBuildingName").value = "";
+    $("selectedBlockId").value = "";
+    $("selectedBuildingId").value = "";
+    $("selectedFueraDeLista").value = "0";
     poblarListboxEdificios("");
     $("pillEdificio").style.display = "none";
     setEstatusTag("");
@@ -871,6 +1101,14 @@ function renderCfgGrupoBase() {
 
 function abrirModalConfig() {
   mostrarTodosRotacion = false;
+  aplicarVisibilidadGestionParcelas();
+
+  // Asegurar pestaña activa válida si Parcelas está oculta
+  const activeTabBtn = document.querySelector("#modalConfig .tab-btn.active");
+  if (!PERMITIR_GESTION_PARCELAS && activeTabBtn?.dataset.tab === "tabParcelas") {
+    document.querySelector('#modalConfig .tab-btn[data-tab="tabJornada"]')?.click();
+  }
+
   const grp = equipoHoy.grupo || "Negro";
   $("jornadaGrupo").value = grp;
   const baseMiembros = gruposBase[grp]?.miembros || [];
@@ -879,6 +1117,12 @@ function abrirModalConfig() {
   renderCfgGrupoBase();
   $("rawParcelas").value = parcelas.map((p) => `${p.building_key};${p.name}`).join("\n");
   $("modalConfig").classList.add("open");
+}
+
+function formatEstatusTitulo(estatus) {
+  const s = String(estatus || "").trim();
+  if (!s) return "";
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 }
 
 function generarReporteDiario() {
@@ -900,18 +1144,23 @@ function generarReporteDiario() {
     `📝 *REPORTE DE ACTIVIDADES STRUCTURE ASSESSMENT*`,
     `*Fecha:* ${formatFechaCorta(fechaIso)}`,
     `${meta.emoji} *${meta.label}*`,
-    "==============="
+    "===============",
+    ""
   ];
-  if (coord) lineas.push(`*Coordinador:* ${formatName(coord)}`);
-  lineas.push("");
 
   delDia.forEach((r, idx) => {
     const norm = normalizarRegistro(r);
-    lineas.push(`*ESTATUS: ${String(norm.estatus || "").toUpperCase()}*`);
+    const fueraDeLista = esEdificioFueraDeLista(norm);
+    const { block_id, building_id } = descomponerBuildingKey(norm.building_key);
+    const manzanaVal = norm.block_id || block_id || "—";
+    const parcelaVal = norm.building_id || building_id || "—";
+
+    lineas.push(`*Estatus:* ${formatEstatusTitulo(norm.estatus)}`);
     lineas.push("");
-    lineas.push(norm.edificio);
-    lineas.push("");
-    lineas.push(norm.building_key);
+    lineas.push(fueraDeLista ? "*EDIFICACIÓN* _(Incluido)_" : "*EDIFICACIÓN*");
+    lineas.push(`*Nombre:* ${norm.edificio}`);
+    lineas.push(`*Manzana:* ${manzanaVal}`);
+    lineas.push(`*Parcela:* ${parcelaVal}`);
     lineas.push(`ID: ${idx + 1}`);
     lineas.push("");
     lineas.push(`*Antecedentes:* ${norm.antecedentes || "—"}`);
@@ -931,6 +1180,11 @@ function generarReporteDiario() {
     }
   });
 
+  if (coord) {
+    lineas.push("*Coordinador:*");
+    lineas.push(formatName(coord));
+  }
+
   lineas.push("*INTEGRANTES*");
   if (integrantesLista.length) {
     integrantesLista.forEach((person) => lineas.push(`-${formatName(person)}`));
@@ -940,8 +1194,15 @@ function generarReporteDiario() {
 
   const payloadObj = delDia.map((r, i) => {
     const norm = normalizarRegistro(r);
+    const fueraDeLista = esEdificioFueraDeLista(norm);
+    const { block_id, building_id } = descomponerBuildingKey(norm.building_key);
     return {
       ...norm,
+      block_id: norm.block_id || block_id,
+      building_id: norm.building_id || building_id,
+      fuera_de_lista: fueraDeLista,
+      incluido_en_campo: fueraDeLista,
+      etiqueta_catalogo: fueraDeLista ? "Incluido" : null,
       id_correlativo: i + 1,
       grupo: grupoNombre,
       coordinador: coord,
@@ -975,9 +1236,11 @@ function abrirResumenRegistro(idx) {
   const integrantesStr = Array.isArray(norm.integrantes) && norm.integrantes.length
     ? norm.integrantes.map(formatName).join(", ")
     : "—";
+  const badgeIncluido = norm.fuera_de_lista ? ` <span class="badge-incluido">Incluido</span>` : "";
 
   const bloques = [
-    `<div class="resumen-row"><span class="resumen-label">Edificación</span>${escapeHtml(norm.edificio)}</div>`,
+    `<div class="resumen-row"><span class="resumen-label">Edificación</span>${escapeHtml(norm.edificio)}${badgeIncluido}</div>`,
+    `<div class="resumen-row"><span class="resumen-label">Clave / Manzana / Parcela</span>${escapeHtml(norm.building_key)} · Manzana: ${escapeHtml(norm.block_id || "—")} · Parcela: ${escapeHtml(norm.building_id || "—")}</div>`,
     `<div class="resumen-row"><span class="resumen-label">Estatus</span><span class="status-chip">${escapeHtml(norm.estatus)}</span></div>`,
     `<div class="resumen-row"><span class="resumen-label">Fecha / Grupo</span>${escapeHtml(formatFechaCorta(norm.fecha))} · Grupo ${escapeHtml(norm.grupo || "—")}</div>`,
     `<div class="resumen-row"><span class="resumen-label">Integrantes</span>${escapeHtml(integrantesStr)}</div>`
@@ -1029,10 +1292,19 @@ function bindEvents() {
   $("btnCerrarModalInsp").addEventListener("click", () => $("modalInspeccion").classList.remove("open"));
   $("btnCancelarInsp").addEventListener("click", () => $("modalInspeccion").classList.remove("open"));
 
+  // Controles de edificio fuera de lista
+  $("btnToggleEdificioNuevo").addEventListener("click", () => togglePanelEdificioNuevo(true));
+  $("btnCancelarEdificioNuevo").addEventListener("click", () => togglePanelEdificioNuevo(false));
+  $("nuevoEdificioBlockId").addEventListener("input", actualizarPreviewNuevoBuildingKey);
+  $("nuevoEdificioBuildingId").addEventListener("input", actualizarPreviewNuevoBuildingKey);
+  $("btnConfirmarEdificioNuevo").addEventListener("click", confirmarEdificioFueraDeLista);
+
   $("buscarEdificio").addEventListener("input", (e) => filtrarEdificios(e.target.value));
   $("resultadosEdificio").addEventListener("click", (e) => {
     const item = e.target.closest(".search-item");
-    if (item && item.dataset.key) seleccionarEdificio(item.dataset.key, item.dataset.name);
+    if (item && item.dataset.key) {
+      seleccionarEdificio(item.dataset.key, item.dataset.name, { fueraDeLista: false });
+    }
   });
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".search-wrapper")) {
@@ -1043,7 +1315,13 @@ function bindEvents() {
     const key = e.target.value;
     if (!key) return;
     const item = parcelas.find((p) => p.building_key === key);
-    if (item) seleccionarEdificio(item.building_key, item.name);
+    if (item) {
+      seleccionarEdificio(item.building_key, item.name, {
+        blockId: item.block_id,
+        buildingId: item.building_id,
+        fueraDeLista: false
+      });
+    }
   });
   $("btnQuitarEdificio").addEventListener("click", limpiarEdificioSeleccionado);
   $("chkOcultarInspeccionadas").addEventListener("change", () => {
@@ -1056,13 +1334,17 @@ function bindEvents() {
 
   $("formInspeccion").addEventListener("submit", (e) => {
     e.preventDefault();
-    const key = $("selectedBuildingKey").value;
-    const name = $("selectedBuildingName").value;
+    const key = $("selectedBuildingKey").value.trim().toUpperCase();
+    const name = $("selectedBuildingName").value.trim();
     const estatus = $("estatusValor").value;
 
     if (!key || !name) {
-      toast("Busca o selecciona una edificación de la lista.");
-      $("buscarEdificio").focus();
+      toast("Busca, selecciona o incorpora una edificación antes de guardar.");
+      if ($("panelEdificioNuevo").style.display === "block") {
+        $("nuevoEdificioName").focus();
+      } else {
+        $("buscarEdificio").focus();
+      }
       return;
     }
     if (!tieneEquipoConfigurado()) {
@@ -1108,6 +1390,11 @@ function bindEvents() {
     const editIdx = Number($("editIndex").value);
     const previo = editIdx >= 0 && registros[editIdx] ? normalizarRegistro(registros[editIdx]) : null;
 
+    const parts = descomponerBuildingKey(key);
+    const blockId = $("selectedBlockId").value.trim().toUpperCase() || parts.block_id;
+    const buildingId = $("selectedBuildingId").value.trim().toUpperCase() || parts.building_id;
+    const fueraDeLista = $("selectedFueraDeLista").value === "1" || !catalogoOriginalKeysSet.has(key);
+
     const inspeccionId = previo ? previo.inspeccion_id : generarInspeccionId();
     const fechaInicio = previo ? previo.fecha_inicio : fechaActual;
     let fechaCulminacion = null;
@@ -1125,6 +1412,10 @@ function bindEvents() {
       coordinador: gruposBase[grp]?.coordinador || "",
       integrantes: [...(equipoHoy.integrantes || [])],
       building_key: key,
+      block_id: blockId,
+      building_id: buildingId,
+      fuera_de_lista: fueraDeLista,
+      incluido_en_campo: fueraDeLista,
       edificio: name,
       estatus,
       antecedentes: antecedentesVal,
@@ -1206,6 +1497,7 @@ function bindEvents() {
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (btn.dataset.tab === "tabParcelas" && !PERMITIR_GESTION_PARCELAS) return;
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       ["tabJornada", "tabGrupos", "tabParcelas"].forEach((id) => {
@@ -1289,6 +1581,7 @@ function bindEvents() {
   });
 
   $("btnGuardarParcelas").addEventListener("click", () => {
+    if (!PERMITIR_GESTION_PARCELAS) return;
     const mapa = new Map();
     $("rawParcelas").value.split(/\r?\n/).forEach((l) => {
       const s = l.trim();
@@ -1298,15 +1591,16 @@ function bindEvents() {
       if (idx === -1) return;
       const k = s.slice(0, idx).trim();
       const n = s.slice(idx + 1).trim();
-      if (k && n) mapa.set(k, { building_key: k, name: n });
+      const norm = normalizarItemCatalogo({ building_key: k, name: n });
+      if (norm) mapa.set(norm.building_key, norm);
     });
-    parcelas = Array.from(mapa.values());
-    localStorage.setItem(KEYS.PARCELAS, JSON.stringify(parcelas));
+    aplicarCatalogoParcelas(Array.from(mapa.values()), true);
     poblarListboxEdificios($("selectedBuildingKey").value);
     toast(`${parcelas.length} parcelas guardadas.`);
   });
 
   $("btnCargarEjemploParcelas").addEventListener("click", () => {
+    if (!PERMITIR_GESTION_PARCELAS) return;
     $("rawParcelas").value = [
       "building_key;name",
       ...DEFAULT_PARCELAS.map((p) => `${p.building_key};${p.name}`)
@@ -1339,6 +1633,7 @@ function bindEvents() {
   window.addEventListener("online", () => {
     updateOnlineStatus();
     checkForUpdates();
+    fetchBuildingsExternos();
     fetchInspeccionadasExternas();
   });
   window.addEventListener("offline", updateOnlineStatus);
@@ -1346,6 +1641,7 @@ function bindEvents() {
 
 function init() {
   renderAppVersion();
+  aplicarVisibilidadGestionParcelas();
   loadInspeccionadasCacheadas();
   loadAll();
   actualizarBadgeEquipo();
@@ -1353,6 +1649,7 @@ function init() {
   updateOnlineStatus();
   bindEvents();
   checkForUpdates();
+  fetchBuildingsExternos();
   fetchInspeccionadasExternas();
 }
 
